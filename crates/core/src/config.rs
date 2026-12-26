@@ -324,7 +324,7 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
+            order: vec![Status, Pill, Apps, Disk, Memory, Cpu, Ai],
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -420,6 +420,11 @@ impl Config {
             feeds: section(&t, "feeds"),
             ai: section(&t, "ai"),
         };
+        // Upgrade only the original stock layout when loading saved settings.
+        use Island::*;
+        if c.bar.order == [Disk, Memory, Cpu, Status, Pill, Apps, Ai] {
+            c.bar.order = Bar::default().order;
+        }
         c.repair();
         c
     }
@@ -464,6 +469,16 @@ mod tests {
         let saved = Config::parse(&toml::to_string_pretty(&c).unwrap());
         assert!(saved.bar.middle_click_closes);
         assert!(!saved.bar.magnify);
+    }
+
+    #[test]
+    fn upgrade_stock_order_only() {
+        use Island::*;
+        let mut cfg = Config::default();
+        cfg.bar.order = vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai];
+        assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, Bar::default().order);
+        cfg.bar.order.swap(0, 1);
+        assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, cfg.bar.order);
     }
 
     #[test]

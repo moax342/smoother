@@ -3,6 +3,11 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 0.5.1
+
+- The app menu now sits in the middle of the screen when space allows. The clock, battery and greeting sit together on the left, with system widgets on the right. Custom widget orders are preserved.
+- The keyboard language appears beside Wi-Fi and follows the active window when you switch languages.
+
 ## 0.5.0
 
 ### New

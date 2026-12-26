@@ -157,6 +157,21 @@ impl Lister {
     }
 }
 
+/// Keyboard layouts belong to the foreground thread and can change without a focus event.
+pub fn input_language() -> Option<String> {
+    use windows::Win32::Globalization::{GetLocaleInfoW, LOCALE_SISO639LANGNAME};
+    use windows::Win32::UI::Input::KeyboardAndMouse::GetKeyboardLayout;
+    unsafe {
+        let thread = GetWindowThreadProcessId(GetForegroundWindow(), None);
+        if thread == 0 {
+            return None;
+        }
+        let lang = GetKeyboardLayout(thread).0 as usize as u32 & 0xffff;
+        let mut buf = [0; 16];
+        (lang != 0 && GetLocaleInfoW(lang, LOCALE_SISO639LANGNAME, Some(&mut buf)) > 1).then(|| text(&buf).to_ascii_uppercase())
+    }
+}
+
 pub fn foreground() -> isize {
     unsafe { id(GetForegroundWindow()) }
 }

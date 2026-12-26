@@ -17,7 +17,7 @@ pub const STRIP: f32 = bar::PILL_H + MARGIN * 2.0 - 4.0;
 /// `grown`: an island that has turned into a panel of that size; the others make room for it.
 pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f32, f32))>) -> Vec<(Island, Rect)> {
     let order = &st.cfg.bar.order;
-    let mid = order.iter().position(|i| *i == Island::Pill).unwrap_or(0);
+    let mid = order.iter().position(|i| *i == Island::Apps).unwrap_or(0);
     let mut items: Vec<_> = order.iter().map(|i| Item { kind: *i, w: if *i == Island::Apps { 0.0 } else { bar::size(st, sh, *ctx, *i).0 } }).collect();
     // Keep the user's position in the order even when all favourite apps are closed.
     items.retain(|i| i.kind != Island::Tray || i.w > 0.0);
@@ -30,7 +30,7 @@ pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f
         if ctx.apps >= n.min(4) && room >= least {
             break;
         }
-        // Too tight: apps matter more than the widgets, and those furthest from the pill go first.
+        // Too tight: apps matter more than the widgets, and those furthest from the app menu go first.
         let far = |i: &Item<Island>| order.iter().position(|o| *o == i.kind).unwrap_or(mid).abs_diff(mid);
         let Some(out) = items.iter().filter(|i| !i.kind.fixed()).max_by_key(|i| far(i)).map(|i| i.kind) else { break };
         items.retain(|i| i.kind != out);
@@ -39,8 +39,20 @@ pub fn islands(st: &State, sh: &Shared, ctx: &mut Ctx, grown: Option<(Island, (f
         i.w = bar::size(st, sh, *ctx, Island::Apps).0;
     }
     let mut placed = row(&items, ctx.w, GAP);
+    // Centre the launcher, shifting only as far as the side widgets allow.
+    if let Some(apps) = placed.iter().find(|p| p.kind == Island::Apps) {
+        let last = placed.last().unwrap();
+        let min = MARGIN - placed[0].x;
+        let max = ctx.w - MARGIN - last.x - last.w;
+        if min <= max {
+            let shift = ((ctx.w - apps.w) * 0.5 - apps.x).round().clamp(min, max);
+            for p in &mut placed {
+                p.x += shift;
+            }
+        }
+    }
     if let Some((i, s)) = grown {
-        // A panel stays over its island, and one from the side opens away from the pill.
+        // A panel stays over its island, and one from the side opens away from the app menu.
         let at = order.iter().position(|o| *o == i).unwrap_or(mid);
         let hold = match at.cmp(&mid) {
             Ordering::Less => 1.0,
@@ -106,6 +118,18 @@ mod tests {
     fn shared() -> Shared {
         Gfx::fonts().unwrap()
     }
+    #[test]
+    fn launcher_stays_centered_when_switching_languages() {
+        let sh = shared();
+        let (mut ctx, mut st) = screen(1920.0, 1080.0);
+        for lang in ["EN", "AR"] {
+            st.input_language = lang.into();
+            let v = islands(&st, &sh, &mut ctx, None);
+            assert_eq!([v[0].0, v[1].0, v[2].0], [Island::Status, Island::Pill, Island::Apps]);
+            assert!((v[2].1.cx() - ctx.w / 2.0).abs() <= 0.5);
+        }
+    }
+
     #[test]
     fn tray_only_takes_space_for_visible_pins() {
         let sh = shared();
@@ -198,7 +222,10 @@ mod tests {
                 assert!(v.iter().any(|i| i.0 == must), "{must:?} on {w}");
             }
             let (first, last) = (v[0].1, v[v.len() - 1].1);
-            assert!(first.x >= MARGIN && (first.x - (w - last.right())).abs() <= 1.0, "{first:?} {last:?} on {w}");
+            let apps = v.iter().find(|p| p.0 == Island::Apps).unwrap().1;
+            let centered = (apps.cx() - w * 0.5).abs() <= 0.5;
+            assert!(centered || first.x == MARGIN || last.right() == w - MARGIN);
+            assert!(first.x >= MARGIN && last.right() <= w - MARGIN, "{first:?} {last:?} on {w}");
         }
     }
     #[test]

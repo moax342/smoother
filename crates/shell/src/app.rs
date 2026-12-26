@@ -36,6 +36,7 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 /// Things that happen at a time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tick {
+    InputLanguage,
     Minute,
     Second,
     Stats,
@@ -324,7 +325,7 @@ impl App {
         a.wallpaper();
         a.power();
         let now = Instant::now();
-        for t in [Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look] {
+        for t in [Tick::InputLanguage, Tick::Minute, Tick::Weather, Tick::Calendars, Tick::Github, Tick::Limits, Tick::Agents, Tick::Look] {
             a.at(t, now);
         }
         a.arrived();
@@ -511,6 +512,15 @@ impl App {
 
     fn tick(&mut self, t: Tick) {
         match t {
+            Tick::InputLanguage => {
+                if let Some(lang) = wins::input_language() {
+                    if lang != self.st.input_language {
+                        self.st.input_language = lang;
+                        self.dirty |= topic::CLOCK;
+                    }
+                }
+                self.after(Tick::InputLanguage, 300);
+            }
             Tick::Minute => {
                 self.st.now = util::local_now();
                 self.dirty |= topic::CLOCK | topic::AGENDA;
