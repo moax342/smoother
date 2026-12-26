@@ -1,4 +1,4 @@
-name: ci
+name: Smoother CI
 on:
   push:
     branches: [main]
@@ -38,7 +38,8 @@ jobs:
       - run: rustup update stable --no-self-update && rustup default stable
       - run: cargo build --release --locked -p smooth-shell
       - run: target\release\smooth.exe --version
+      - run: Copy-Item target/release/smooth.exe target/release/smoother.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: smooth-x64
-          path: target/release/smooth.exe
+          name: smoother-x64
+          path: target/release/smoother.exe

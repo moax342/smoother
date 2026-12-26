@@ -125,8 +125,8 @@ mod tests {
         for lang in ["EN", "AR"] {
             st.input_language = lang.into();
             let v = islands(&st, &sh, &mut ctx, None);
-            assert_eq!([v[0].0, v[1].0, v[2].0], [Island::Status, Island::Pill, Island::Apps]);
-            assert!((v[2].1.cx() - ctx.w / 2.0).abs() <= 0.5);
+            assert_eq!(v.iter().map(|p| p.0).collect::<Vec<_>>(), [Island::Cpu, Island::Memory, Island::Disk, Island::Apps, Island::Pill, Island::Status, Island::Ai]);
+            assert!((v[3].1.cx() - ctx.w / 2.0).abs() <= 0.5);
         }
     }
 

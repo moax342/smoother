@@ -38,6 +38,7 @@ pub enum Grab {
     Text(Field, Slot),
     /// An app being moved along the bar.
     App(String, isize),
+    Arrange(Island),
     Island(Island),
     /// A window hanging on the pointer by its picture.
     Window,
@@ -165,6 +166,14 @@ impl App {
             Grab::Text(f, slot) => {
                 let (f, slot) = (*f, *slot);
                 self.place_caret(n, slot, f, x, true);
+            }
+            Grab::Arrange(tile) => {
+                let tile = *tile;
+                let Some((slot, Some(place))) = self.screens[n].hit(&self.st, x, y) else { return };
+                let Some(&Act::Arrange(target)) = self.screens[n].spot(slot, place).map(|(s, _)| &s.act) else { return };
+                if tile != target {
+                    self.set(|cfg| cfg.bar.move_tile(tile, target));
+                }
             }
             Grab::App(..) => self.drag_app(n, x),
             Grab::Island(i) => {
@@ -369,6 +378,11 @@ impl App {
         }
         win::capture(Some(h));
         self.grab = match (&spot.act, button) {
+            (Act::Arrange(tile), Button::Left) => {
+                self.st.arranging = Some(*tile);
+                self.dirty |= topic::VIEW;
+                Grab::Arrange(*tile)
+            }
             (Act::Slide(s), Button::Left) => {
                 let thick = spot.r.h > 26.0;
                 self.slide(s, r, thick, x);
@@ -464,6 +478,10 @@ impl App {
                 self.squeeze(n, slot, false);
                 self.feel(n, slot, place, None);
             }
+            Grab::Arrange(_) => {
+                self.st.arranging = None;
+                self.dirty |= topic::VIEW;
+            }
             Grab::Slide(s, ..) => self.slide_end(&s),
             Grab::App(id, _) => self.drop_app(n, &id),
             Grab::Island(..) => {
@@ -487,6 +505,10 @@ impl App {
                     self.squeeze(n, slot, false);
                     self.feel(n, slot, place, None);
                 }
+            }
+            Grab::Arrange(_) => {
+                self.st.arranging = None;
+                self.dirty |= topic::VIEW;
             }
             Grab::Slide(s, ..) => self.slide_end(&s),
             Grab::App(id, win) => {

@@ -1,25 +1,28 @@
-<p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
-<h1 align="center">Smooth</h1>
-<p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
+# Smoother
 
-![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
+A customizable taskbar for Windows 11. Keep your apps in the center, see system usage at a glance, and arrange the tiles in the order you use them.
 
-Smooth takes the place of the taskbar, the Start menu, Alt+Tab and the quick settings. It is one native program
-written in Rust, drawn by the compositor that Windows itself uses. No browser engine, no background service, no account.
+![CPU, Memory, Disk, Apps, the greeting Pill, Status and AI on the Smoother bar](docs/images/smoother-bar.png)
 
-> **State: 0.5, early.** It runs, and it is careful with your taskbar, but it is young, so expect
-> rough edges. `smooth --try` starts it next to the normal taskbar and changes nothing.
+[Download for Windows x64](https://github.com/moax342/smoother/releases/latest) · [Installation](#getting-it) · [Privacy](#privacy)
+
+## Arrange your taskbar
+
+Open **Settings → Bar → Tile order**. Drag a row up to move its tile left, or down to move it right. The bar updates as you drag and saves the order automatically. You can move Apps, Pill and Status just like the other tiles. Scroll to **Islands** to turn optional tiles on or off.
+
+![Settings showing all seven draggable rows in Tile order](docs/images/tile-order.png)
+
+The default order is **CPU → Memory → Disk → Apps → Pill → Status → AI**. The Apps tile stays centered when space allows. On a narrow display, the bar makes room for your apps by temporarily hiding optional tiles.
+
+The **Status** tile shows the active keyboard language beside Wi-Fi. Switch keyboards with <kbd>Win</kbd> + <kbd>Space</kbd> or focus an app with a different input language. The label follows the active window, for example **EN** or **AR**.
 
 ## What it does
 
-**The bar** has one island per thing: apps, date and weather, memory, processor, disks, network, AI plan limits, GitHub
-activity, screen time, wallpaper. Drag islands and apps to reorder them. Icons grow under the pointer, windows show live
-previews that can be dragged to where the window should go, a program that wants you turns amber. It appears on every
-screen, at the bottom or at the top, and always in the middle, whatever is on it. It can hide by itself, always or only
-while a window reaches it: touch the edge of the screen and it comes out from under the pointer, spreading to both
-sides.
+Smoother replaces the Windows taskbar, Start menu, Alt+Tab switcher and quick settings. Try it alongside the Windows taskbar with `smoother.exe --try` before switching. It runs as a native Rust app and uses the Windows compositor to draw the interface.
 
-Hover over a player on the bar to play, pause or skip tracks from its window preview. Smooth shows the controls the
+The bar can sit at the top or bottom of each display. It can stay visible, hide automatically or move out of the way when a window reaches it. Hover over an app to preview its windows, or drag a preview to move that window.
+
+Hover over a player on the bar to play, pause or skip tracks from its window preview. Smoother shows the controls the
 player offers to Windows when it can match the app to a single media session. Turn off *Settings → Home panel → Music*
 to hide these controls.
 
@@ -27,7 +30,7 @@ to hide these controls.
 light up from the point of the click, islands rise to meet the pointer. There is a calm style without the bounces, and
 three speeds.
 
-**The pill** in the middle shows what matters now: the music with a live sound wave, a running timer, the next event, a
+**The Pill** shows your greeting when idle. It can also show the music with a live sound wave, a running timer, the next event, a
 notification, a volume change, a microphone or camera in use, a login code to copy. Click it and it becomes the home panel:
 
 - player with seeking, timer and focus mode;
@@ -59,7 +62,7 @@ permission, and a click opens that thread. Off until you switch it on under *Not
 **Quick settings** hold Wi-Fi, Bluetooth, sound output, a volume for every app, brightness (external monitors too), power
 mode, colour picker, night light, and the icons other programs keep in the notification area.
 
-![Light theme: weather, home panel and Start](docs/images/light.jpg)
+![Home panel in the light theme](docs/images/smoother-home.png)
 
 Colours follow the wallpaper. There is a dark and a light theme, English and Polish, keyboard control everywhere, names
 and values for screen readers, and no movement when Windows is told to show no animations.
@@ -93,23 +96,23 @@ Drag the group to move it. When space runs out, select the count to see the rest
 Replacing a part of the system is only acceptable if it can never leave you without one.
 
 - What the taskbar was like is written down **before** it is hidden.
-- A second, tiny process waits for the first. When Smooth quits, crashes or is killed, even together with its process tree, that one
-  puts the taskbar back. After a crash it also starts Smooth again, unless it had been running for less than a minute.
+- A second, tiny process waits for the first. When Smoother quits, crashes or is killed, even together with its process tree, that one
+  puts the taskbar back. After a crash it also starts Smoother again, unless it had been running for less than a minute.
 - No system file is touched, nothing is injected into other programs, no administrator rights are needed.
-- If all else fails: `smooth --restore`.
+- If all else fails: `smoother --restore`.
 
 ## Getting it
 
-Download `smooth.exe` from the [latest release](https://github.com/fursonek/smooth/releases/latest). It is one file:
+Download the Windows executable from the [latest release](https://github.com/moax342/smoother/releases/latest). Version 0.5.2 and later use `smoother.exe`. For older releases, substitute `smooth.exe` in these commands.
 
 ```
-smooth.exe --try        beside the Windows taskbar, no keys taken
-smooth.exe              the real thing
-smooth.exe --install    copies it to your programs, with a shortcut
+smoother.exe --try        beside the Windows taskbar, no keys taken
+smoother.exe              the real thing
+smoother.exe --install    copies it to your programs, with a shortcut
 ```
 
 The file is not signed, so Windows may warn about it the first time. To build it yourself, get [Rust](https://rustup.rs) and the
-Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
+Visual Studio C++ build tools, and run `cargo build --release`; the local build is `target\release\smooth.exe`. The release workflow publishes it as `smoother.exe`.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
@@ -117,7 +120,7 @@ Visual Studio C++ build tools, and run `cargo build --release`; the program is t
 Needs Windows 11 on x64. So far it has run on one build of Windows, 26300.
 
 **Updates** come from inside. When there is a new version, the pill says so; a click shows what is new, and *Update now* brings
-it. Smooth is back within a second or two, with a running timer still running. If the new version does not start, the old one takes its place
+it. Smoother is back within a second or two, with a running timer still running. If the new version does not start, the old one takes its place
 again. Nothing is installed without that click, and *Settings → About* has a switch to stop looking.
 
 ## What it costs
@@ -139,12 +142,12 @@ time at rest comes from reading the load for the islands every two seconds, and 
 ## Privacy
 
 There is no telemetry and no account. One thing is on from the start, and can be switched off under *Settings → About*: a few times a
-day Smooth asks GitHub whether there is a new version. GitHub sees what it sees of every visitor, an address and the name of the program. Everything
+day Smoother asks GitHub whether there is a new version. GitHub sees what it sees of every visitor, an address and the name of the program. Everything
 else talks to the network only once you switch it on:
 
 | | |
 |---|---|
-| New versions | nothing about you or your computer, to [GitHub](https://github.com/fursonek/smooth/releases) |
+| New versions | nothing about you or your computer, to [GitHub](https://github.com/moax342/smoother/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
@@ -152,7 +155,7 @@ else talks to the network only once you switch it on:
 
 Login codes are found by looking at notifications on your computer, and stay there. The clipboard list, pictures included, is
 a folder on your computer and nothing else. It can be switched off, and leaves out what password managers mark as private. AI plan limits come from files T3 Code and Codex keep on your computer and from the
-status line of Claude Code, which you can connect in the settings; Smooth never signs in anywhere for them. The pictures of
+status line of Claude Code, which you can connect in the settings; Smoother never signs in anywhere for them. The pictures of
 people in notifications come from the list of notifications Windows keeps.
 
 ## Limits from anywhere
@@ -192,11 +195,11 @@ may be left out. For several accounts, give a list of these, or `{"accounts": [.
 | [`crates/shell`](crates/shell) | the program |
 
 [docs/DESIGN.md](docs/DESIGN.md) explains how it works and why. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change it.
-The film and the banner above are code too: see [`film`](film).
+The app renders the screenshots above with sample data. Run `smoother.exe --render bar bar.png` or `smoother.exe --render settings-bar settings.png` to generate your own previews.
 
 ## Licence
 
 The program is free software under the [GNU GPL, version 3](LICENSE). `motion`, `shapes` and `compose` can be used in anything, under
 MIT or Apache 2.0. Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.
 
-Smooth is an independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.
+Smoother is an independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft.

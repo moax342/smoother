@@ -171,6 +171,7 @@ pub struct Look {
 pub struct Bar {
     pub edge: Edge,
     pub order: Vec<Island>,
+    pub order_version: u8,
     pub all_screens: bool,
     /// Only with a bar on every screen.
     pub apps_on: AppsOn,
@@ -195,6 +196,13 @@ pub struct Bar {
 }
 
 impl Bar {
+    pub fn move_tile(&mut self, tile: Island, target: Island) {
+        let index = |tile| self.order.iter().position(|i| *i == tile);
+        if let (Some(from), Some(to)) = (index(tile), index(target)) {
+            crate::layout::move_item(&mut self.order, from, to);
+        }
+    }
+
     pub fn toggle_tray_pin(&mut self, key: &str) {
         if self.tray_pins.iter().any(|k| k == key) {
             self.tray_pins.retain(|k| k != key);
@@ -324,7 +332,8 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Status, Pill, Apps, Disk, Memory, Cpu, Ai],
+            order: vec![Cpu, Memory, Disk, Apps, Pill, Status, Ai],
+            order_version: 1,
             all_screens: true,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
@@ -422,7 +431,8 @@ impl Config {
         };
         // Upgrade only the original stock layout when loading saved settings.
         use Island::*;
-        if c.bar.order == [Disk, Memory, Cpu, Status, Pill, Apps, Ai] {
+        let legacy = t.get("bar").and_then(|b| b.get("order_version")).is_none();
+        if legacy && (c.bar.order == [Disk, Memory, Cpu, Status, Pill, Apps, Ai] || c.bar.order == [Status, Pill, Apps, Disk, Memory, Cpu, Ai]) {
             c.bar.order = Bar::default().order;
         }
         c.repair();
@@ -472,11 +482,26 @@ mod tests {
     }
 
     #[test]
+    fn drag_tiles_and_reload() {
+        use Island::*;
+        let mut cfg = Config::default();
+        cfg.bar.move_tile(Pill, Cpu);
+        cfg.bar.move_tile(Apps, Ai);
+        cfg.bar.move_tile(Status, Memory);
+        cfg.bar.move_tile(Network, Pill);
+        assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, [Pill, Cpu, Status, Memory, Disk, Ai, Apps]);
+    }
+
+    #[test]
     fn upgrade_stock_order_only() {
         use Island::*;
         let mut cfg = Config::default();
         cfg.bar.order = vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai];
-        assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, Bar::default().order);
+        let legacy = |cfg: &Config| toml::to_string(cfg).unwrap().replace("order_version = 1", "");
+        assert_eq!(Config::parse(&legacy(&cfg)).bar.order, Bar::default().order);
+        cfg.bar.order = vec![Status, Pill, Apps, Disk, Memory, Cpu, Ai];
+        assert_eq!(Config::parse(&legacy(&cfg)).bar.order, Bar::default().order);
+        assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, cfg.bar.order);
         cfg.bar.order.swap(0, 1);
         assert_eq!(Config::parse(&toml::to_string(&cfg).unwrap()).bar.order, cfg.bar.order);
     }

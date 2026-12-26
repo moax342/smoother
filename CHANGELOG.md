@@ -3,6 +3,12 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 0.5.2
+
+- The bar starts with CPU, Memory and Disk, followed by Apps, Pill, Status and AI.
+- Open Settings → Bar → Tile order and drag any enabled tile to a new position. Your arrangement is saved automatically.
+- Smoother now checks this repository for updates. The Windows download is named `smoother.exe`.
+
 ## 0.5.1
 
 - The app menu now sits in the middle of the screen when space allows. The clock, battery and greeting sit together on the left, with system widgets on the right. Custom widget orders are preserved.

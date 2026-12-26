@@ -141,6 +141,7 @@ pub type Change = Rc<dyn Fn(&mut Config)>;
 /// What happens when something is clicked.
 #[derive(Clone)]
 pub enum Act {
+    Arrange(Island),
     None,
     Open(What),
     Toggle(What),
@@ -363,6 +364,7 @@ pub struct State {
     pub levels: [f32; os::audio::BANDS],
     pub sound: os::audio::Sound,
     pub mixer: bool,
+    pub arranging: Option<Island>,
     pub input_language: String,
     pub net: os::net::Net,
     pub battery: Option<os::power::Battery>,
@@ -454,6 +456,7 @@ impl State {
             levels: Default::default(),
             sound: Default::default(),
             mixer: false,
+            arranging: None,
             input_language: String::new(),
             net: Default::default(),
             battery: None,

@@ -224,6 +224,33 @@ fn rows(l: &mut List, p: Page) {
             }
         }
         Page::Bar => {
+            l.section(tr("Tile order"));
+            l.note(tr("Drag tiles up or down. The first tile appears on the left of the bar."));
+            for (index, &tile) in cfg.bar.order.iter().enumerate() {
+                let row = l.a.cut_top(34.0);
+                if l.dry {
+                    continue;
+                }
+                let c = l.ui.c;
+                let active = st.arranging == Some(tile);
+                let ink = if active { c.accent } else { c.dim };
+                l.ui.p.fill(row.inset(0.0, 1.5), 9.0, if active { c.line } else { c.card });
+                for x in [16.0, 21.0] {
+                    for y in [-5.0, 0.0, 5.0] {
+                        l.ui.p.circle(row.x + x, row.cy() + y, 1.3, ink);
+                    }
+                }
+                let title = match tile {
+                    Island::Cpu => "CPU",
+                    Island::Disk => tr("Disk"),
+                    Island::Status => tr("Status"),
+                    Island::Ai => "AI",
+                    _ => island_name(tile),
+                };
+                l.ui.text(title, row.inset(38.0, 0.0), 13.5, 600, if active { c.accent } else { c.text });
+                l.ui.center(&(index + 1).to_string(), rect(row.right() - 42.0, row.y, 42.0, row.h), 12.0, 500, ink);
+                l.ui.spot(row, title, 9.0, Act::Arrange(tile));
+            }
             l.section(tr("Position"));
             l.pick(tr("Place on the screen"), "", picks!(cfg.bar.edge, bar.edge; tr("Bottom") => Edge::Bottom, tr("Top") => Edge::Top));
             l.toggle(tr("On every screen"), "", cfg.bar.all_screens, |c| c.bar.all_screens ^= true);
@@ -246,7 +273,7 @@ fn rows(l: &mut List, p: Page) {
                 Hide::Always => l.note(tr("The pill still comes out for notifications, codes and the volume.")),
             }
             l.section(tr("Islands"));
-            l.note(tr("Drag islands along the bar to arrange them."));
+            l.note(tr("Enabled tiles appear in Tile order above."));
             l.button(tr("Tray icons"), "", tr("Choose"), Act::Open(What::Quick(Quick::Tray)));
             for i in Island::ALL.iter().copied().filter(|i| !i.fixed() && *i != Island::Tray) {
                 let on = cfg.bar.order.contains(&i);

@@ -1,4 +1,4 @@
-name: release
+name: Smoother release
 on:
   push:
     tags: ["v*"]
@@ -29,4 +29,5 @@ jobs:
       - name: It says what it should
         run: test "$(target/release/smooth.exe --version | tr -d '\r')" = "Smooth ${TAG#v}"
       # Running copies look for a file of this name, and compare it with the sum GitHub keeps.
-      - run: gh release create "$TAG" target/release/smooth.exe --verify-tag --title "Smooth ${TAG#v}" --notes-file notes.md
+      - run: cp target/release/smooth.exe target/release/smoother.exe
+      - run: gh release create "$TAG" target/release/smoother.exe --verify-tag --title "Smoother ${TAG#v}" --notes-file notes.md
